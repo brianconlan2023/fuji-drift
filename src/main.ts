@@ -292,17 +292,37 @@ function resume(choice: MapChoice) {
 document.querySelector('#north')!.addEventListener('click', () => {
   if (mode !== 'map') overview()
 })
+const activePedals = new Map<number, { button: HTMLButtonElement; key: string }>()
+function releasePedal(pointerId: number) {
+  const entry = activePedals.get(pointerId)
+  if (!entry) return
+  activePedals.delete(pointerId)
+  entry.button.classList.remove('pressed')
+  const stillHeld = Array.from(activePedals.values()).some(p => p.key === entry.key)
+  if (!stillHeld) keys.delete(entry.key)
+}
+function clearAllPedals() {
+  for (const id of Array.from(activePedals.keys())) releasePedal(id)
+  keys.clear()
+}
 for (const button of document.querySelectorAll<HTMLButtonElement>('#pedals button')) {
   const key = button.dataset.key!
   button.onpointerdown = (e) => {
     e.preventDefault()
     button.setPointerCapture(e.pointerId)
     audio.unlock()
+    activePedals.set(e.pointerId, { button, key })
+    button.classList.add('pressed')
     keys.add(key)
   }
-  button.onlostpointercapture = () => keys.delete(key)
+  button.onpointerup = (e) => releasePedal(e.pointerId)
+  button.onpointercancel = (e) => releasePedal(e.pointerId)
+  button.onlostpointercapture = (e) => releasePedal(e.pointerId)
 }
-window.onblur = () => keys.clear()
+window.onblur = clearAllPedals
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) clearAllPedals()
+})
 window.onkeyup = (e) => keys.delete(e.code)
 window.onkeydown = e => {
   if (mode !== 'map') handleKey(e)
@@ -356,24 +376,35 @@ function handleKey(e: KeyboardEvent) {
 }
 const touch = matchMedia('(any-pointer: coarse)')
 const pointer = new T.Vector2()
+const dragLast = new T.Vector2()
+let activeDragPointer: number | undefined
 canvas.addEventListener('pointerdown', (e) => {
   pointer.set(e.clientX, e.clientY)
+  dragLast.set(e.clientX, e.clientY)
+  activeDragPointer = e.pointerId
   canvas.setPointerCapture(e.pointerId)
 })
 canvas.addEventListener('pointermove', (e) => {
-  if (mode === 'map' || mode === 'drive' || !e.buttons) return
-  heading += e.movementX * 0.004
-  const dy = e.movementY * 0.004
+  if (mode === 'map' || mode === 'drive' || activeDragPointer !== e.pointerId) return
+  const dx = e.clientX - dragLast.x
+  const dyClient = e.clientY - dragLast.y
+  dragLast.set(e.clientX, e.clientY)
+  heading += dx * 0.004
+  const dy = dyClient * 0.004
   pitch =
     mode === 'route' || replay ? T.MathUtils.clamp(pitch - dy, -0.1, 1.1) : T.MathUtils.clamp(pitch - dy, -1.35, 1.35)
 })
 canvas.addEventListener('dblclick', () => {
   if (mode === 'route' || replay) heading = pitch = 0
 })
-canvas.addEventListener('pointerup', (e) => {
-  if (pointer.distanceTo(new T.Vector2(e.clientX, e.clientY)) > 5) return
+function endCanvasDrag(e: PointerEvent, toggleClean: boolean) {
+  if (activeDragPointer === e.pointerId) activeDragPointer = undefined
+  if (!toggleClean || pointer.distanceTo(new T.Vector2(e.clientX, e.clientY)) > 5) return
   if ((mode === 'drive' || replay) && e.pointerType === 'touch') document.body.classList.toggle('clean')
-})
+}
+canvas.addEventListener('pointerup', (e) => endCanvasDrag(e, true))
+canvas.addEventListener('pointercancel', (e) => endCanvasDrag(e, false))
+canvas.addEventListener('lostpointercapture', (e) => endCanvasDrag(e, false))
 
 function positionCamera() {
   if (vehicle.car.visible) {
@@ -428,6 +459,8 @@ window.onhashchange = () => {
   if (mode !== 'map') launch()
 }
 window.onresize = resize
+window.addEventListener('orientationchange', () => setTimeout(resize, 60))
+window.visualViewport?.addEventListener('resize', resize)
 const lastEye = new V()
 let resting = 0
 

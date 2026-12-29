@@ -1,29 +1,7 @@
 import type { MapChoice } from './mapMenu.ts'
 
-// iPadOS can request desktop sites and identify itself as a Mac.
-const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
-  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-if (mobile) {
-  const notice = document.querySelector<HTMLDialogElement>('#mobile-notice')!
-  const copy = document.querySelector<HTMLButtonElement>('#copy-link')!
-  copy.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(location.href)
-      copy.querySelector('span')!.textContent = 'Link copied'
-    } catch {
-      // Clipboard access may be unavailable on a local network or in an embedded browser.
-      const link = document.createElement('input')
-      link.readOnly = true
-      link.setAttribute('aria-label', 'Game link')
-      link.value = location.href
-      copy.replaceWith(link)
-      link.select()
-    }
-  }
-  notice.showModal()
-  await new Promise<void>(resolve => { notice.onclose = () => resolve() })
-  notice.remove()
-}
+// Phones, foldables, and tablets launch directly into the interactive map & touch controls.
+document.querySelector('#mobile-notice')?.remove()
 
 // Give the aerial photograph priority over the much larger driving assets.
 async function warmScene(signal: AbortSignal) {
