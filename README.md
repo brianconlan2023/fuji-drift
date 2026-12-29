@@ -1,12 +1,16 @@
-# Fuji Drift · North Shore
+# Manifest Drift Skyline GTR
 
-![A blue Skyline GT-R drifting above the lake at Mount Fuji](public/og.jpg)
+![Manifest Drift Skyline GTR drifting above the lake at Mount Fuji](public/og.jpg)
 
-Take a Nissan Skyline GT-R R34 around a 3.56 km dirt circuit at the foot of Mount Fuji. Climb the cedar switchbacks, slide through the rice terraces and follow the cherry trees back to the lake.
+**Manifest Drift Skyline GTR** — Take a Nissan Skyline GT-R R34 around a 3.56 km dirt circuit at the foot of Mount Fuji (North Shore). Climb the cedar switchbacks, slide through the rice terraces, and follow the cherry trees back to the lake at 120 Hz physics precision.
+
+- **GitHub Repository:** `https://github.com/brianconlan2023/fuji-drift`
+- **Production Deployment Target:** Coolify (`https://panel.wallverse.live`) on Hetzner (`204.168.138.61`) · `https://manifest-drift.204.168.138.61.sslip.io`
+- **Awesome-REA Clean-Room Spec:** `C:\Users\babar\Documents\REA-Analysis\fuji-drift-cleanroom\clean-room-spec\SPEC.md`
 
 ## Play
 
-Open the game in a desktop browser and press **Enter** to start at the yellow marker. To practice a corner, click the road just before it and hold **W** to drive.
+Open **Manifest Drift Skyline GTR** in a desktop browser and press **Enter** to start at the yellow marker. To practice a corner, click the road just before it and hold **W** to drive.
 
 | Action | Keyboard | Gamepad |
 | --- | --- | --- |
@@ -16,24 +20,19 @@ Open the game in a desktop browser and press **Enter** to start at the yellow ma
 | Handbrake | Space | Bottom face button |
 | Nitro | Shift | Right bumper |
 
-**Try a drift.** Turn in, tap **Space** and steer against the slide. Ease back onto the throttle as the car lines up with the exit.
+Press **R** to recover, **Shift + R** to retry from your start, **M** to return to the map, **H** to toggle HUD, and **N** to toggle audio.
 
-Press **R** to recover, **Shift + R** to retry from your start or **M** to return to the map.
+## Local Development & Production Docker Build
 
-## Leaderboard
+```bash
+npm ci
+npm run dev      # http://127.0.0.1:5173/
+npm run build    # outputs dist/client + dist/server
+```
 
-Finish a full clockwise lap from your chosen start within 10 minutes. The first clock starts on throttle, brake or nitro. Keep driving through the finish for a flying start on the next lap. Resetting the car starts a fresh run.
+## Coolify on Hetzner Deployment (`DEPLOY-COOLIFY.md`)
+- Build Pack: **Dockerfile** (root `/Dockerfile`, Node 22 Alpine → Nginx 1.27 Alpine)
+- Exposed Port: **80**
+- Health Check: `GET /health` → `200 OK` (`{"ok":true,"app":"manifest-drift-skyline-gtr"}`)
 
-**Drift** ranks your highest score. Slide at 9° or more above 6 m/s to score each new metre of road once. Speed and angle increase the points per metre. After at least 8 metres of drifting, switch sides within 2 seconds for another 0.5×, up to 3×. Contact or a long gap breaks the combo. Faster times break ties.
-
-**Time Attack** ranks your fastest lap, with drift points breaking ties. A lap without points enters Time Attack only.
-
-Laps post automatically under a generated public name. Open **Leaderboard** on the map, select the pencil beside your name and choose **Save** to update both boards. The server replays your inputs to verify each lap and keeps your best result per board. A browser cookie identifies the driver, so clearing cookies or switching devices starts a new driver.
-
-## Development
-
-Built with TypeScript and Three.js. The driving simulation runs at 120 Hz and samples the road under each tire.
-
-To play locally, clone the [GitHub repository](https://github.com/diffusionstudio/fuji-drift). With Node.js 22.18+ installed, run `npm ci` and `npm run dev`, then open [Fuji Drift](http://127.0.0.1:5173/).
-
-[Development notes](DEVELOPMENT.md) · [MIT License](LICENSE) © 2026 Diffusion Studio Inc.
+MIT License — Built on open-source Three.js & TypeScript simulation architecture, customized and deployed by **Manifest AI Solutions (Babar Q.)**.

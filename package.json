@@ -1,7 +1,8 @@
 {
-  "name": "fuji-drift",
-  "author": "Diffusion Studio Inc.",
-  "repository": "github:diffusionstudio/fuji-drift",
+  "name": "manifest-drift-skyline-gtr",
+  "description": "Manifest Drift Skyline GTR — 120 Hz 3D WebGL Nissan Skyline GT-R R34 rally drift circuit by Manifest AI Solutions.",
+  "author": "Manifest AI Solutions (Babar Q.)",
+  "repository": "github:brianconlan2023/fuji-drift",
   "license": "MIT",
   "private": true,
   "type": "module",
